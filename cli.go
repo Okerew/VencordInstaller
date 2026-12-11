@@ -216,6 +216,10 @@ func main() {
 			errSilent = discord.patch()
 		}
 	} else if repairAuto {
+		discords = FindDiscords()
+		if len(discords) == 0 {
+			die("No Discord installs found")
+		}
 		Log.Info("Downloading latest Vencord files...")
 		if err := installLatestBuilds(); err != nil {
 			Log.Error("Failed to download latest builds:", err)
