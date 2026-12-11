@@ -52,9 +52,10 @@ func GetInstallerDownloadLink() string {
 		filename := Ternary(buildinfo.UiType == buildinfo.UiTypeCli, "VencordInstallerCli.exe", "VencordInstaller.exe")
 		return BaseUrl + filename
 	case "darwin":
-		return BaseUrl + "VencordInstaller.MacOS.zip"
+		return BaseUrl + "VencordInstaller.dmg"
 	case "linux":
-		return BaseUrl + "VencordInstallerCli-linux"
+		filename := Ternary(buildinfo.UiType == buildinfo.UiTypeCli, "VencordInstallerCli-linux", "VencordInstaller-linux")
+		return BaseUrl + filename
 	default:
 		return ""
 	}
@@ -99,7 +100,7 @@ func UpdateSelf() error {
 		_ = os.Remove(tmp.Name())
 	}()
 	if err = tmp.Chmod(0o755); err != nil {
-		return fmt.Errorf("Failed to chmod 755", tmp.Name()+":", err)
+		return fmt.Errorf("Failed to chmod 755 %s: %w", tmp.Name(), err)
 	}
 
 	if _, err = io.Copy(tmp, res.Body); err != nil {
@@ -129,7 +130,7 @@ func DeleteOldExecutable() {
 		return
 	}
 
-	for attempts := 0; attempts < 10; attempts += 1 {
+	for range 10 {
 		err = os.Remove(ownExePath + ".old")
 
 		if err == nil || errors.Is(err, os.ErrNotExist) {

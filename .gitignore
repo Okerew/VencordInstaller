@@ -3,4 +3,5 @@ vencordinstaller
 *.syso
 *.old
 vencord_cli
+build
 .DS_Store
